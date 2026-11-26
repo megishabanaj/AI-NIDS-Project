@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI NIDS Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e2f;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { color: #4CAF50; margin-bottom: 5px; }
+        p { color: #a0a0b0; margin-top: 0; }
+        .dashboard {
+            background-color: #2a2a40;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            width: 80%;
+            max-width: 800px;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            font-weight: bold;
+        }
+        button:hover { background-color: #45a049; }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+        #log {
+            margin-top: 20px;
+            height: 300px;
+            overflow-y: auto;
+            background-color: #11111b;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+        }
+        .log-entry {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 3px;
+            animation: fadeIn 0.5s;
+        }
+        .safe { background-color: rgba(76, 175, 80, 0.2); border-left: 4px solid #4CAF50; color: #81c784; }
+        .alert { background-color: rgba(244, 67, 54, 0.2); border-left: 4px solid #f44336; color: #e57373; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <h1>🛡️ AI Network Intrusion Detection System</h1>
+    <p>Powered by Random Forest Machine Learning</p>
+
+    <div class="dashboard">
+        <button id="simulateBtn" onclick="simulateTraffic()">Simulate Network Traffic</button>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        async function simulateTraffic() {
+            const btn = document.getElementById('simulateBtn');
+            const log = document.getElementById('log');
+            
+            btn.disabled = true;
+            btn.innerText = "Analyzing Packet...";
+
+            try {
+                const response = await fetch('/api/predict');
+                const data = await response.json();
+
+                const entry = document.createElement('div');
+                entry.className = 'log-entry ' + (data.is_attack ? 'alert' : 'safe');
+
+                if (data.is_attack) {
+                    entry.innerText = `🚨 ALERT: Malicious traffic detected! Predicted: ${data.prediction} (Actual: ${data.actual})`;
+                } else {
+                    entry.innerText = `✅ SAFE: Traffic analyzed. Predicted: BENIGN`;
+                }
+
+                log.prepend(entry); // Add to top of log
+            } catch (error) {
+                console.error("Error:", error);
+            }
+
+            btn.disabled = false;
+            btn.innerText = "Simulate Network Traffic";
+        }
+    </script>
+</body>
+</html>

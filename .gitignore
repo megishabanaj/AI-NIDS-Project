@@ -1,0 +1,11 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Massive Data Files
+data/
+models/*.npy
+
+# Python Cache
+__pycache__/
+*.pyc
